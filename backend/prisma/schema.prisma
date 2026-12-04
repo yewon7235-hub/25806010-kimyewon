@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String    @id @default(cuid())
+  provider         String    @default("mock")
+  providerId       String?   @unique
+  email            String?   @unique
+  nickname         String
+  points           Int       @default(250)
+  isPremium        Boolean   @default(false)
+  premiumExpiresAt DateTime?
+
+  medicines       Medicine[]
+  subscriptions   Subscription[]
+  deliveryOrders  DeliveryOrder[]
+  refundInquiries RefundInquiry[]
+  payments        PaymentReceipt[]
+  recycleLogs     RecycleLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Medicine {
+  id           String    @id @default(cuid())
+  userId       String
+  profileType  String    @default("me")
+  name         String
+  category     String?
+  symptomsJson String    @default("[]")
+  qty          Int       @default(0)
+  unit         String    @default("정")
+  expDate      DateTime?
+  dosage       String?
+  note         String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([userId, profileType])
+  @@index([expDate])
+}
+
+model Subscription {
+  id              String   @id @default(cuid())
+  userId          String
+  isActive        Boolean  @default(false)
+  plan            String   @default("monthly")
+  amount          Int      @default(3900)
+  startDate       DateTime
+  nextBillingDate DateTime
+  cancelScheduled Boolean  @default(false)
+  paymentProvider String   @default("mock")
+  orderNumber     String?  @unique
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([isActive])
+}
+
+model PaymentReceipt {
+  id        String    @id @default(uuid())
+  paymentId String    @unique
+  userId    String
+  plan      String
+  amount    Int
+  currency  String    @default("KRW")
+  status    String    @default("PENDING")
+  paidAt    DateTime?
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model DeliveryOrder {
+  id             String   @id @default(cuid())
+  userId         String
+  orderNo        String   @unique
+  itemName       String
+  pointsPaid     Int
+  status         String   @default("주문접수")
+  trackingNumber String?
+  courier        String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model RefundInquiry {
+  id        String   @id @default(cuid())
+  userId    String
+  inquiryNo String   @unique
+  type      String
+  reason    String
+  status    String   @default("접수완료")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model RecycleLog {
+  id           String   @id @default(uuid())
+  userId       String
+  spotId       String
+  earnedPoints Int      @default(100)
+  earnedDate   String
+  latitude     Float
+  longitude    Float
+  distance     Float
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, earnedDate])
+  @@index([spotId])
+  @@index([createdAt])
+}
