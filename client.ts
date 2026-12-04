@@ -19,6 +19,9 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   const rawResult = contentType.includes('application/json') ? await response.json() : await response.text();
 
   if (!response.ok) {
+    if (response.status === 401) {
+      localStorage.removeItem(TOKEN_KEY);
+    }
     const message = typeof rawResult === 'object' && rawResult !== null ? rawResult.message || '요청 실패' : rawResult || '요청 실패';
     throw { message, status: response.status } satisfies ApiError;
   }
@@ -47,6 +50,7 @@ export function toFrontendMedicine(raw: any): Medicine {
     category: String(raw?.category ?? '기타'),
     usage: String(raw?.dosage ?? raw?.usage ?? ''),
     storage: String(raw?.note ?? raw?.storage ?? ''),
+    warning: raw?.warning ?? undefined,
   };
 }
 

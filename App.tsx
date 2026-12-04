@@ -29,6 +29,8 @@ import { authApi, medsApi, recycleApi, shopApi, subscriptionApi, inquiryApi } fr
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<TabType>('home');
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const showToast = (msg: string) => { setToastMsg(msg); setTimeout(() => setToastMsg(null), 3000); };
   const [searchQuery] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => authApi.isLoggedIn());
   const [activeProfile, setActiveProfile] = useState<'me' | 'parent'>(() =>
@@ -101,7 +103,7 @@ export default function App() {
       setIsLoginModalOpen(false);
       window.history.replaceState({}, document.title, '/');
       triggerConfetti();
-      alert('🎉 카카오 로그인이 완료되었습니다!');
+      showToast('🎉 카카오 로그인이 완료되었습니다!');
       return;
     }
 
@@ -112,8 +114,8 @@ export default function App() {
         subscriptionApi.verifyPayment(paymentId).then(() => {
           refreshAll();
           triggerConfetti();
-          alert('🎉 결제가 완료되어 프리미엄이 활성화되었습니다!');
-        }).catch((err) => alert(err?.message || '결제 검증 실패'));
+          showToast('🎉 결제가 완료되어 프리미엄이 활성화되었습니다!');
+        }).catch((err) => showToast(err?.message || '결제 검증 실패'));
       }
     }
   }, [refreshAll]);
@@ -142,7 +144,7 @@ export default function App() {
       setCurrentTab('home');
       playHapticFeedback('success');
     } catch (err: any) {
-      alert(err?.message || '약품 등록 실패');
+      showToast(err?.message || '약품 등록 실패');
     }
   };
 
@@ -157,7 +159,7 @@ export default function App() {
       playHapticFeedback('success');
       triggerConfetti();
     } catch (err: any) {
-      alert(err?.message || '약품 일괄 등록 실패');
+      showToast(err?.message || '약품 일괄 등록 실패');
     }
   };
 
@@ -169,14 +171,14 @@ export default function App() {
       setActiveMeds((prev) => prev.map((m) => (m.id === id ? { ...m, qty: Math.max(0, m.qty - 1) } : m)));
       playHapticFeedback('tap');
     } catch (err: any) {
-      alert(err?.message || '복용 처리 실패');
+      showToast(err?.message || '복용 처리 실패');
     }
   };
 
   const handleEarnPoints = (amount: number) => {
     setPoints((p) => p + amount);
     triggerConfetti();
-    alert(`♻️ ${amount}P 적립되었습니다!`);
+    showToast(`♻️ ${amount}P 적립되었습니다!`);
   };
 
   const handleExchangeShopItem = async (item: ShopItem) => {
@@ -189,9 +191,9 @@ export default function App() {
       if (typeof res?.remainingPoints === 'number') setPoints(res.remainingPoints);
       await refreshAll();
       triggerConfetti();
-      alert(`🎁 [${item.name}] 교환이 완료되었습니다!`);
+      showToast(`🎁 [${item.name}] 교환이 완료되었습니다!`);
     } catch (err: any) {
-      alert(err?.message || '상품 교환 실패');
+      showToast(err?.message || '상품 교환 실패');
     }
   };
 
@@ -209,9 +211,9 @@ export default function App() {
       await refreshAll();
       setIsSubModalOpen(false);
       triggerConfetti();
-      alert('🎉 프리미엄 멤버십이 활성화되었습니다!');
+      showToast('🎉 프리미엄 멤버십이 활성화되었습니다!');
     } catch (err: any) {
-      alert(err?.message || '구독 처리 실패');
+      showToast(err?.message || '구독 처리 실패');
     }
   };
 
@@ -220,9 +222,9 @@ export default function App() {
       await subscriptionApi.cancel();
       await refreshAll();
       setIsCancelModalOpen(false);
-      alert('구독 해지가 예약되었습니다.');
+      showToast('구독 해지가 예약되었습니다.');
     } catch (err: any) {
-      alert(err?.message || '해지 실패');
+      showToast(err?.message || '해지 실패');
     }
   };
 
@@ -230,9 +232,9 @@ export default function App() {
     try {
       await subscriptionApi.resume();
       await refreshAll();
-      alert('구독 해지가 취소되었습니다.');
+      showToast('구독 해지가 취소되었습니다.');
     } catch (err: any) {
-      alert(err?.message || '재개 실패');
+      showToast(err?.message || '재개 실패');
     }
   };
 
@@ -241,9 +243,9 @@ export default function App() {
       await inquiryApi.create(data);
       await refreshAll();
       setIsCustomerServiceOpen(false);
-      alert('문의가 정상 접수되었습니다.');
+      showToast('문의가 정상 접수되었습니다.');
     } catch (err: any) {
-      alert(err?.message || '문의 등록 실패');
+      showToast(err?.message || '문의 등록 실패');
     }
   };
 
@@ -254,7 +256,7 @@ export default function App() {
       setIsLoginModalOpen(false);
       triggerConfetti();
     } catch (err: any) {
-      alert(err?.message || '로그인 실패');
+      showToast(err?.message || '로그인 실패');
     }
   };
 
@@ -276,7 +278,13 @@ export default function App() {
   const expiredCount = activeMeds.filter((m) => getExpirationStatus(m.expDate).status === 'red').length;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-900">
+    <div className="min-h-screen bg-[#F2F4F7] flex flex-col font-sans text-slate-900">
+      {toastMsg && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-medium flex items-center gap-2 animate-slide-up">
+          <i className="fa-solid fa-circle-check text-emerald-400" />
+          <span className="flex-1">{toastMsg}</span>
+        </div>
+      )}
       <Header
         points={points}
         isPremium={isPremium}
@@ -328,7 +336,7 @@ export default function App() {
           />
         )}
         {currentTab === 'search' && (
-          <SearchTab meds={activeMeds} initialQuery={searchQuery} onSelectTab={setCurrentTab} onDoseMed={handleDoseMed} />
+          <SearchTab meds={activeMeds} initialQuery={searchQuery} onSelectTab={setCurrentTab} onDoseMed={handleDoseMed} onSaveMed={handleSaveMed} />
         )}
         {currentTab === 'cabinet' && (
           <CabinetTab
