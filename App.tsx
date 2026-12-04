@@ -249,12 +249,15 @@ export default function App() {
     }
   };
 
-  const handleLoginSuccess = async () => {
+  const handleLoginSuccess = async (provider?: string) => {
     try {
-      await authApi.mockLogin();
+      if (!authApi.isLoggedIn()) {
+        await authApi.mockLogin();
+      }
       setIsLoggedIn(true);
       setIsLoginModalOpen(false);
       triggerConfetti();
+      showToast(`🎉 ${provider || '계정'} 로그인이 완료되었습니다!`);
     } catch (err: any) {
       showToast(err?.message || '로그인 실패');
     }
@@ -357,6 +360,9 @@ export default function App() {
             onSelectTab={setCurrentTab}
           />
         )}
+              <footer className="mt-8 pt-4 border-t border-slate-200/70 text-[10px] text-slate-400 leading-relaxed text-center">
+          본 서비스는 의약품 보관 및 일반 정보 제공 도구이며 의학적 진단·처방·복약지도를 대신하지 않습니다. 복용 전 반드시 의사·약사와 상담하세요.
+        </footer>
       </main>
 
       <BottomNav currentTab={currentTab} onSelectTab={setCurrentTab} expiredCount={expiredCount} isPremium={isPremium} />

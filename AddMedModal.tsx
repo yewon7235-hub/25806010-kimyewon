@@ -36,10 +36,12 @@ export const AddMedModal: React.FC<Props> = ({ isOpen, initialSampleKey, onClose
   const [usage, setUsage] = useState('1회 1정 식후 30분');
   const [scanning, setScanning] = useState(false);
   const [multiDrafts, setMultiDrafts] = useState<ScannedDraft[]>([]);
+  const [verifiedOriginal, setVerifiedOriginal] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setMultiDrafts([]);
+      setVerifiedOriginal(false);
       if (initialSampleKey && SAMPLES[initialSampleKey]) {
         const s = SAMPLES[initialSampleKey];
         setName(s.name || '');
@@ -81,6 +83,7 @@ export const AddMedModal: React.FC<Props> = ({ isOpen, initialSampleKey, onClose
       } else if (items.length === 1) {
         const one = items[0];
         setMultiDrafts([]);
+      setVerifiedOriginal(false);
         setName(one.name);
         setCategory(one.category || '상비약');
         setExpDate(normalizeDate(one.expDate));
@@ -113,6 +116,10 @@ export const AddMedModal: React.FC<Props> = ({ isOpen, initialSampleKey, onClose
         usage: d.usage,
         storage: '처방/스캔 등록',
       }));
+    if (!verifiedOriginal) {
+      alert('안전한 복약을 위해 원본 약 봉투·처방전과 일치함을 확인 체크해 주세요.');
+      return;
+    }
     if (selected.length === 0) {
       alert('저장할 약품을 1개 이상 선택해 주세요.');
       return;
@@ -182,6 +189,10 @@ export const AddMedModal: React.FC<Props> = ({ isOpen, initialSampleKey, onClose
                 </div>
               ))}
             </div>
+            <label className="flex items-start gap-2 p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 cursor-pointer">
+              <input type="checkbox" checked={verifiedOriginal} onChange={(e) => setVerifiedOriginal(e.target.checked)} className="mt-0.5 accent-emerald-600" />
+              <span>AI 인식 결과가 원본 약 봉투·처방전의 약품명 및 용법과 일치함을 직접 확인했습니다.</span>
+            </label>
             <button
               onClick={handleSaveSelected}
               className="w-full py-3 bg-emerald-500 text-white rounded-2xl font-bold text-sm"

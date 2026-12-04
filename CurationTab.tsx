@@ -35,7 +35,7 @@ export const CurationTab: React.FC<Props> = ({ meds, onEarnPoints, onSelectTab }
         {hasAcetaminophenDup && (
           <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
             <strong><i className="fa-solid fa-triangle-exclamation text-amber-600 mr-1" />중복 성분 주의</strong><br />
-            보관 중인 감기약과 타이레놀에 모두 <strong>아세트아미노펜</strong> 성분이 포함될 수 있어 동시 복용을 피해야 합니다.
+            보관 중인 감기약과 타이레놀에 모두 <strong>아세트아미노펜</strong> 성분이 포함될 수 있어 중복 복용 우려가 있습니다. 본 안내는 참고용이며 복용 전 반드시 약사 또는 의사와 상의하세요.
           </div>
         )}
 

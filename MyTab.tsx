@@ -1,3 +1,4 @@
+import { LegalComplianceModal } from './LegalComplianceModal';
 import React, { useState } from 'react';
 import { DeliveryOrder, RefundInquiry, ShopItem, SubscriptionInfo } from '../types';
 import { authApi } from '../api/client';
@@ -38,6 +39,7 @@ export const MyTab: React.FC<Props> = ({
   onOpenTutorial,
 }) => {
   const [subTab, setSubTab] = useState<'membership' | 'shop' | 'history'>('membership');
+  const [legalOpen, setLegalOpen] = useState(false);
   const loggedIn = authApi.isLoggedIn();
 
   const handleLogout = () => {
@@ -90,6 +92,10 @@ export const MyTab: React.FC<Props> = ({
               <button onClick={onOpenSubscribeModal} className="w-full py-3 bg-emerald-500 rounded-2xl font-bold text-sm">월 3,900원 시작하기</button>
             )}
           </div>
+          <button onClick={() => setLegalOpen(true)} className="w-full py-3.5 px-4 bg-white rounded-2xl border border-slate-100 text-left text-xs font-semibold flex justify-between items-center">
+            <span><i className="fa-solid fa-scale-balanced text-emerald-500 mr-2" />의료법 고지 · 개인정보처리방침 · 약관</span>
+            <i className="fa-solid fa-chevron-right text-slate-300" />
+          </button>
           <button onClick={onOpenCustomerService} className="w-full py-3.5 px-4 bg-white rounded-2xl border border-slate-100 text-left text-xs font-semibold flex justify-between items-center">
             <span><i className="fa-solid fa-headset text-emerald-500 mr-2" />고객센터 1:1 환불·이용 문의</span>
             <i className="fa-solid fa-chevron-right text-slate-300" />
@@ -97,6 +103,7 @@ export const MyTab: React.FC<Props> = ({
         </div>
       )}
 
+      <LegalComplianceModal isOpen={legalOpen} onClose={() => setLegalOpen(false)} />
       {subTab === 'shop' && (
         <div className="space-y-2.5">
           {DEFAULT_SHOP_ITEMS.map((item) => (

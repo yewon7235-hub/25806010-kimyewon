@@ -68,6 +68,16 @@ export function toBackendMedicine(med: Partial<Medicine> & { profileType?: 'me' 
 }
 
 export const authApi = {
+  async register(email: string, password: string, nickname: string) {
+    const data = await post<{ token: string; user: any }>('/api/auth/register', { email, password, nickname });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    return data;
+  },
+  async login(email: string, password: string) {
+    const data = await post<{ token: string; user: any }>('/api/auth/login', { email, password });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    return data;
+  },
   async mockLogin() {
     const data = await post<{ token: string; user: any }>('/api/auth/mock', {});
     localStorage.setItem(TOKEN_KEY, data.token);

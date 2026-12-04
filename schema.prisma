@@ -13,6 +13,7 @@ model User {
   providerId       String?   @unique
   email            String?   @unique
   nickname         String
+  passwordHash     String?
   points           Int       @default(250)
   isPremium        Boolean   @default(false)
   premiumExpiresAt DateTime?
